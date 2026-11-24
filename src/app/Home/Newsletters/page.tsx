@@ -43,6 +43,12 @@ type NewsArticle = {
 
 const newsletterEntries: NewsletterEntry[] = [
   {
+    title: 'November 2026',
+    href: 'https://go.ua.edu/3WT2RkB',
+    cta: 'View Newsletter',
+    isExternal: true,
+  },
+  {
     title: 'October 2026',
     href: 'https://t.e2ma.net/webview/9p3r2r/e2449ec644b358483545a2afd6bd49e4',
     cta: 'View Newsletter',
