@@ -364,8 +364,9 @@ export default function ManagePage() {
             <AccordionItem key="11" aria-label="Staff Files" title="Staff Files" HeadingComponent="div">
               <div className="flex flex-col gap-3">
                 <h5 className="text-[15px] font-semibold mt-2 mb-1 text-[#333333]">Proposals</h5>
-                <a href="/api/files/staff-only-materials/Internship-Proposal-Rev-18-22625.docx" className="manage-link" target="_blank" rel="noopener noreferrer">Proposal for Internship Program</a>
-                <a href="/api/files/staff-only-materials/Professional-Services-Proposal-Rev-11-22625.docx" className="manage-link" target="_blank" rel="noopener noreferrer">Proposal for Professional Services</a>
+                <a href="/api/files/staff-only-materials/Internship%20Proposal%2011.24.26.docx" className="manage-link" target="_blank" rel="noopener noreferrer">Internship Proposal</a>
+                <a href="/api/files/staff-only-materials/Services%20Proposal%2011.24.26.docx" className="manage-link" target="_blank" rel="noopener noreferrer">Services Proposal</a>
+                <a href="/api/files/staff-only-materials/Combined%20Proposal%2011.24.26.docx" className="manage-link" target="_blank" rel="noopener noreferrer">Combined Proposal</a>
                 <a href="/api/files/staff-only-materials/APC%20Internship%20Calculator%20%202027%20v.10.21.2026.xlsx" className="manage-link" target="_blank" rel="noopener noreferrer">Internship Proposal Calculator</a>
                 
                 <h5 className="text-[15px] font-semibold mt-4 mb-1 text-[#333333]">Staff Materials</h5>
