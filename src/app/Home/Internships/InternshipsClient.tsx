@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import HeadingIntroBanner from '@/components/HeadingIntroBanner';
+import { SUBMIT_CONTACT_API } from '@/lib/api';
 import {
   BriefcaseIcon,
   ExpandedHero,
@@ -197,8 +199,6 @@ const THIS_COULD_BE_YOU_IMAGES = [
   { src: '/images/Internships/this-could-be-you/screen-shot-2022-10-17-at-3-12-39-pm.jpg', objectPosition: 'center 10%' },
 ];
 
-const APC_CONTACT_EMAIL = 'culverhouse-apcstaff@ua.edu';
-
 const COMPANY_TESTIMONIALS = [
   {
     quote:
@@ -254,8 +254,11 @@ const COMPANY_TESTIMONIALS = [
 ];
 
 export default function InternshipsClient() {
+  const router = useRouter();
   const [viewState, setViewState] = useState<ViewState>('split');
   const [showContactForm, setShowContactForm] = useState(false);
+  const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'error'>('idle');
+  const [contactError, setContactError] = useState<string | null>(null);
   const studentButtonRef = useRef<HTMLButtonElement>(null);
   const companyButtonRef = useRef<HTMLButtonElement>(null);
   const studentPanelRef = useRef<HTMLDivElement>(null);
@@ -272,7 +275,7 @@ export default function InternshipsClient() {
     window.location.href = '/Apply';
   }, []);
 
-  const submitCompanyContact = useCallback((event: React.FormEvent<HTMLFormElement>) => {
+  const submitCompanyContact = useCallback(async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -282,25 +285,29 @@ export default function InternshipsClient() {
     const email = String(data.get('email') || '').trim();
     const message = String(data.get('message') || '').trim();
 
-    const subject = encodeURIComponent(
-      `APC Internship Inquiry${company ? ` — ${company}` : ''}`,
-    );
-    const body = encodeURIComponent(
-      [
-        `Name: ${firstName} ${lastName}`.trim(),
-        `Company: ${company}`,
-        `Email: ${email}`,
-        '',
-        message || 'I would like to learn more about hiring an APC intern.',
-      ].join('\n'),
-    );
+    setContactStatus('sending');
+    setContactError(null);
 
-    window.open(
-      `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(APC_CONTACT_EMAIL)}&su=${subject}&body=${body}`,
-      '_blank',
-      'noopener,noreferrer',
-    );
-  }, []);
+    const res = await SUBMIT_CONTACT_API({
+      firstName,
+      lastName,
+      company,
+      email,
+      message,
+      source: 'internships',
+    });
+
+    if (!res.ok) {
+      setContactStatus('error');
+      setContactError(res.error);
+      return;
+    }
+
+    const displayName = [firstName, lastName].filter(Boolean).join(' ');
+    const params = new URLSearchParams();
+    if (displayName) params.set('name', displayName);
+    router.push(`/Home/Thankyou?${params.toString()}`);
+  }, [router]);
 
   const openCompanyContact = useCallback(() => {
     setShowContactForm(true);
@@ -595,6 +602,11 @@ export default function InternshipsClient() {
                     aria-label="Company contact form"
                     onSubmit={submitCompanyContact}
                   >
+                    {contactError ? (
+                      <p role="alert" className="contact-field text-[#9E1B32]">
+                        {contactError}
+                      </p>
+                    ) : null}
                     <div className="contact-field">
                       <label htmlFor="company-contact-first-name" className="contact-label">
                         First Name
@@ -607,6 +619,7 @@ export default function InternshipsClient() {
                         aria-required="true"
                         autoComplete="given-name"
                         className="contact-input"
+                        disabled={contactStatus === 'sending'}
                       />
                     </div>
                     <div className="contact-field">
@@ -621,6 +634,7 @@ export default function InternshipsClient() {
                         aria-required="true"
                         autoComplete="family-name"
                         className="contact-input"
+                        disabled={contactStatus === 'sending'}
                       />
                     </div>
                     <div className="contact-field">
@@ -635,6 +649,7 @@ export default function InternshipsClient() {
                         aria-required="true"
                         autoComplete="organization"
                         className="contact-input"
+                        disabled={contactStatus === 'sending'}
                       />
                     </div>
                     <div className="contact-field">
@@ -649,6 +664,7 @@ export default function InternshipsClient() {
                         aria-required="true"
                         autoComplete="email"
                         className="contact-input"
+                        disabled={contactStatus === 'sending'}
                       />
                     </div>
                     <div className="contact-field apc-intern-contact-message">
@@ -663,11 +679,16 @@ export default function InternshipsClient() {
                         rows={4}
                         className="contact-input contact-textarea"
                         placeholder="Tell us about your project needs, interests, preferred semester, etc."
+                        disabled={contactStatus === 'sending'}
                       />
                     </div>
                     <div className="apc-intern-contact-submit-wrap">
-                      <button type="submit" className="contact-submit">
-                        Send →
+                      <button
+                        type="submit"
+                        className="contact-submit"
+                        disabled={contactStatus === 'sending'}
+                      >
+                        {contactStatus === 'sending' ? 'Sending…' : 'Send →'}
                       </button>
                     </div>
                   </form>

@@ -10,6 +10,9 @@ export type MailAttachment = {
   filename: string;
   content: Buffer | string;
   contentType?: string;
+  /** When set with isInline, clients can reference the file as cid:<contentId>. */
+  contentId?: string;
+  isInline?: boolean;
 };
 
 export type SendMailOptions = {
@@ -59,12 +62,17 @@ async function sendViaOutlook(options: SendMailOptions): Promise<void> {
   }
 
   if (options.attachments?.length) {
-    message.attachments = options.attachments.map((a) => ({
-      "@odata.type": "#microsoft.graph.fileAttachment",
-      name: a.filename,
-      contentType: a.contentType ?? "application/octet-stream",
-      contentBytes: toBase64(a.content),
-    }));
+    message.attachments = options.attachments.map((a) => {
+      const item: Record<string, unknown> = {
+        "@odata.type": "#microsoft.graph.fileAttachment",
+        name: a.filename,
+        contentType: a.contentType ?? "application/octet-stream",
+        contentBytes: toBase64(a.content),
+      };
+      if (a.contentId) item.contentId = a.contentId;
+      if (a.isInline) item.isInline = true;
+      return item;
+    });
   }
 
   const res = await fetch("https://graph.microsoft.com/v1.0/me/sendMail", {
@@ -101,6 +109,7 @@ async function sendViaResend(options: SendMailOptions): Promise<void> {
       filename: a.filename,
       content: toBase64(a.content),
       contentType: a.contentType,
+      contentId: a.contentId,
     })),
   });
 

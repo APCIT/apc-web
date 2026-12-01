@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { escapeHtml } from "@/lib/html";
+import {
+  apcEmailLogoAttachment,
+  emailFieldRow,
+  emailHeading,
+  emailParagraph,
+  wrapApcEmail,
+} from "@/lib/email-layout";
 import { getMailProvider, isMailConfigured, sendMail } from "@/lib/mail";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,14 +61,20 @@ export async function POST(request: Request) {
 
     const toEmail = process.env.INTERN_CONTACT_TO_EMAIL ?? "enstanko@cba.ua.edu";
     const subject = `${name}'s Help Request ${formatSubjectDate(new Date())}`;
-    const html = `<p><strong>From:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</p><p><strong>Message:</strong></p><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`;
+    const body = [
+      emailHeading("Intern help request"),
+      emailFieldRow("From", `${escapeHtml(name)} (${escapeHtml(email)})`),
+      emailParagraph("<strong>Message</strong>"),
+      emailParagraph(escapeHtml(message).replace(/\n/g, "<br>")),
+    ].join("");
 
     try {
       await sendMail({
         to: toEmail,
         subject,
-        html,
+        html: wrapApcEmail(body),
         replyTo: email,
+        attachments: [apcEmailLogoAttachment()],
       });
     } catch (err) {
       const provider = await getMailProvider();
@@ -81,13 +95,4 @@ export async function POST(request: Request) {
     console.error("[intern-contact]", e);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }

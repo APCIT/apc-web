@@ -114,6 +114,8 @@ Values below are **names and purposes only**. Copy real values from a teammate, 
 | Variable | Purpose |
 |----------|---------|
 | `INTERN_CONTACT_TO_EMAIL` | Inbox for Manage → Intern Help Request. |
+| `CONTACT_FORM_TO_EMAILS` | Comma-separated staff inboxes for public website contact forms. Default: `ben.baxter@ua.edu,morgan.harrison@ua.edu,susan.maples@ua.edu`. |
+| `NEXT_PUBLIC_APP_URL` | Also used as the public site link in application / intern-welcome emails (fallback: `WEBSITE_HOSTNAME`, then `https://apc.ua.edu`). |
 | `MS_GRAPH_CLIENT_ID` | Microsoft app registration client ID (Outlook send). |
 | `MS_GRAPH_CLIENT_SECRET` | Microsoft app client secret. |
 | `OUTLOOK_OAUTH_TENANT` | OAuth tenant (e.g. `consumers`). |

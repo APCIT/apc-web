@@ -253,6 +253,8 @@ export default function ApplicantsDetailsPage() {
   const [promoteCredentials, setPromoteCredentials] = useState<{
     userName: string;
     temporaryPassword: string;
+    emailSent: boolean;
+    emailError?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -316,6 +318,8 @@ export default function ApplicantsDetailsPage() {
       setPromoteCredentials({
         userName: res.userName,
         temporaryPassword: res.temporaryPassword,
+        emailSent: res.emailSent,
+        emailError: res.emailError,
       });
     } else {
       setPromoteError((res as { error: string }).error ?? "Failed to promote applicant");
@@ -859,7 +863,9 @@ export default function ApplicantsDetailsPage() {
                   Intern account created
                 </h3>
                 <p className="font-roboto font-normal text-[#000000] text-center mt-1" style={{ fontSize: "11px" }}>
-                  *Share these with the new intern. The temporary password will not be shown again.
+                  {promoteCredentials.emailSent
+                    ? "*A welcome email with these credentials was sent to the intern. The temporary password will not be shown again here."
+                    : `*Share these with the new intern. Welcome email was not sent${promoteCredentials.emailError ? ` (${promoteCredentials.emailError})` : ""}. The temporary password will not be shown again.`}
                 </p>
               </ModalHeader>
               <ModalBody className="gap-4 flex flex-col items-center" style={{ paddingBottom: 24 }}>

@@ -15,6 +15,7 @@ export const API = {
     setPassword: `${base}/api/manage/set-password`,
     internContact: `${base}/api/manage/intern-contact`,
   },
+  contact: `${base}/api/contact`,
   interns: `${base}/api/interns`,
   charts: `${base}/api/charts`,
   companies: `${base}/api/companies`,
@@ -132,6 +133,34 @@ export async function SUBMIT_INTERN_CONTACT_API(body: {
   message: string;
 }): Promise<{ ok: true } | { ok: false; error: string; status?: number }> {
   const res = await fetch(API.manage.internContact, {
+    ...defaultFetchOptions,
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: (data?.error as string) ?? "Failed to send message",
+      status: res.status,
+    };
+  }
+  return { ok: true };
+}
+
+/** Submit public website contact form. Emails Ben, Morgan, and Susan (or CONTACT_FORM_TO_EMAILS). */
+export async function SUBMIT_CONTACT_API(body: {
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  services?: string;
+  message: string;
+  source?: string;
+}): Promise<{ ok: true } | { ok: false; error: string; status?: number }> {
+  const res = await fetch(API.contact, {
     ...defaultFetchOptions,
     method: "POST",
     body: JSON.stringify(body),
@@ -552,7 +581,13 @@ export async function PROMOTE_APPLICANT_API(
     semesterYear: string;
   }
 ): Promise<
-  | { ok: true; userName: string; temporaryPassword: string }
+  | {
+      ok: true;
+      userName: string;
+      temporaryPassword: string;
+      emailSent: boolean;
+      emailError?: string;
+    }
   | { ok: false; error: string; status?: number }
 > {
   const res = await fetch(`${API.applicants}/${id}/promote`, {
@@ -577,7 +612,16 @@ export async function PROMOTE_APPLICANT_API(
       status: res.status,
     };
   }
-  return { ok: true, userName, temporaryPassword };
+  return {
+    ok: true,
+    userName,
+    temporaryPassword,
+    emailSent: Boolean((data as { emailSent?: boolean }).emailSent),
+    emailError:
+      typeof (data as { emailError?: unknown }).emailError === "string"
+        ? (data as { emailError: string }).emailError
+        : undefined,
+  };
 }
 
 /** Upload resume file for applicant (admin, IT, staff). POST JSON with base64 file data. */

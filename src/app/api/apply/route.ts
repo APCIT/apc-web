@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { uploadResumeBlob } from "@/lib/azure-storage";
 import { getSession, hasLoggedInUser } from "@/lib/auth";
 import { validateUpload } from "@/lib/upload-validation";
+import { sendApplicationReceivedEmail } from "@/lib/transactional-emails";
 
 function getSemesterLabels(): [string, string, string] {
   const now = new Date();
@@ -207,7 +208,13 @@ export async function POST(request: Request) {
       },
     });
 
-    return NextResponse.json({ ok: true, firstName });
+    // Best-effort confirmation; application already saved.
+    const emailResult = await sendApplicationReceivedEmail({ to: email, firstName });
+    if (!emailResult.sent) {
+      console.warn("[apply] confirmation email not sent:", emailResult.error);
+    }
+
+    return NextResponse.json({ ok: true, firstName, emailSent: emailResult.sent });
   } catch (e) {
     console.error("Apply POST error:", e);
     return NextResponse.json({ error: "An unexpected error occurred. Please try again." }, { status: 500 });

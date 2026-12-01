@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { hashIdentityV2 } from "@/lib/password-identity-v2";
 import { generateTempPassword } from "@/lib/temp-password";
+import { sendInternWelcomeEmail } from "@/lib/transactional-emails";
 
 /** Promote to Intern: admin and IT only. */
 const ROLES = ["admin", "IT"];
@@ -183,10 +184,33 @@ export async function POST(
       });
     });
 
+    const internEmail = (applicant.Email ?? "").trim();
+    let emailSent = false;
+    let emailError: string | undefined;
+    if (internEmail) {
+      const emailResult = await sendInternWelcomeEmail({
+        to: internEmail,
+        firstName: firstName || "there",
+        companyName: company.Name?.trim() || "your host company",
+        userName: username,
+        temporaryPassword,
+      });
+      emailSent = emailResult.sent;
+      emailError = emailResult.error;
+      if (!emailSent) {
+        console.warn("[promote] welcome email not sent:", emailError);
+      }
+    } else {
+      emailError = "Applicant has no email on file";
+      console.warn("[promote] welcome email skipped: no applicant email");
+    }
+
     return NextResponse.json({
       ok: true,
       userName: username,
       temporaryPassword,
+      emailSent,
+      emailError: emailSent ? undefined : emailError,
     });
   } catch (e) {
     console.error(e);
