@@ -2,8 +2,256 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import HeadingIntroBanner from '@/components/HeadingIntroBanner';
+import {
+  BriefcaseIcon,
+  ExpandedHero,
+  GrowthIcon,
+  HandshakeIcon,
+  ApplyHereLink,
+  HowItWorksSteps,
+  InternshipGuidelines,
+  LightbulbIcon,
+  MajorsByCategory,
+  NetworkIcon,
+  PartnerColleges,
+  PeopleIcon,
+  ReadyCtaBand,
+  ResumeIcon,
+  StoriesVideoCta,
+  TestimonialBand,
+  WhyFeatureGrid,
+} from './sections';
+import './sections/internshipsSections.css';
 
 type ViewState = 'split' | 'studentExpanded' | 'companyExpanded';
+
+const STUDENT_FEATURES = [
+  {
+    title: 'Real-World Experience',
+    description:
+      'Apply classroom knowledge to meaningful projects while gaining hands-on industry experience.',
+    icon: <BriefcaseIcon />,
+  },
+  {
+    title: 'Resume Development',
+    description:
+      'Strengthen your resume with valuable skills, project experience, and measurable accomplishments.',
+    icon: <ResumeIcon />,
+  },
+  {
+    title: 'Industry Connections',
+    description:
+      'Build professional relationships and expand your network with industry leaders.',
+    icon: <NetworkIcon />,
+  },
+  {
+    title: 'Career Growth',
+    description:
+      'Gain confidence, develop new skills, and prepare for your future career.',
+    icon: <GrowthIcon />,
+  },
+];
+
+const COMPANY_FEATURES = [
+  {
+    title: 'Discover New Talent',
+    description: 'Connect with motivated students and identify future employees.',
+    icon: <PeopleIcon />,
+  },
+  {
+    title: 'Increase Productivity',
+    description:
+      'Advance projects and improve operations with support from a dedicated intern and APC staff.',
+    icon: <GrowthIcon />,
+  },
+  {
+    title: 'Fresh Perspectives',
+    description:
+      "Bring new ideas, skills, and innovative solutions to your organization's challenges.",
+    icon: <LightbulbIcon />,
+  },
+  {
+    title: 'Build Your Workforce',
+    description:
+      'Develop a pipeline of emerging professionals with experience in your industry.',
+    icon: <HandshakeIcon />,
+  },
+];
+
+const STUDENT_STEPS = [
+  {
+    number: '01',
+    title: 'Apply',
+    description: 'Submit your application and select your preferred internship location.',
+    extra: <ApplyHereLink />,
+  },
+  {
+    number: '02',
+    title: 'Interview with APC',
+    description:
+      'APC reviews applications and interviews students to identify potential internship matches.',
+  },
+  {
+    number: '03',
+    title: 'Meet with a Company',
+    description:
+      'Qualified candidates may be invited to interview with a participating company.',
+  },
+  {
+    number: '04',
+    title: 'Internship Selection',
+    description:
+      "If selected, you'll complete the necessary onboarding requirements before beginning your internship.",
+  },
+  {
+    number: '05',
+    title: "You're Hired!",
+    description:
+      'Gain valuable industry experience while working on real projects with support from APC staff.',
+    extra: <InternshipGuidelines variant="schedules" />,
+  },
+];
+
+const COMPANY_STEPS = [
+  {
+    number: '01',
+    title: 'Project Development',
+    description:
+      'Work with APC to identify opportunities, define project goals, and establish a scope of work.',
+  },
+  {
+    number: '02',
+    title: 'Connect With Candidates',
+    description:
+      'APC recruits and screens qualified students whose skills align with your project needs.',
+  },
+  {
+    number: '03',
+    title: 'Interview a Student',
+    description:
+      'Meet potential candidates and select the student who best fits your organization.',
+  },
+  {
+    number: '04',
+    title: 'APC Hires Intern',
+    description:
+      "APC handles student employment, payroll, workers' compensation, and ongoing support throughout the internship.",
+  },
+  {
+    number: '05',
+    title: 'Get Started!',
+    description:
+      'Your intern begins working on-site with support from APC staff throughout the semester.',
+    extra: <InternshipGuidelines variant="guidelines" />,
+  },
+];
+
+const STUDENT_TESTIMONIALS = [
+  {
+    quote:
+      'As a summer intern at Toyota Motor Manufacturing with the Alabama Productivity Center, I was able to gain a better understanding of the career field that I was preparing for. My experience at Toyota also connected me with great people who have played a big role in the start of my career.',
+    attribution: 'Hayden D. Bevil',
+    roleLines: ['PC, PPM Specialist', 'Toyota Motor Manufacturing'],
+  },
+  {
+    quote:
+      'Through the projects I completed at the APC, I was able to learn relevant programming skills that I am still able to apply today at other companies. Working at the APC will teach you more than just how to be a programmer. I believe that the APC offers very rewarding experiences that a lot of students won\'t be able to find anywhere else during the school year.',
+    attribution: 'Jared Waller',
+    roleLines: ['MIS Intern', 'Alabama Productivity Center'],
+  },
+  {
+    quote:
+      'During my internship at Mazda Toyota Manufacturing, I gained valuable hands-on experience in supply chain operations, working with real data to solve real-world problems, and collaborating across multiple teams. The experience strengthened my skills in manufacturing processes, data analytics, and cross-functional communication.',
+    attribution: 'Camryn Horrison',
+    roleLines: [
+      'Logistics and Supply Chain Management Intern',
+      'Mazda Toyota Manufacturing',
+    ],
+  },
+  {
+    quote:
+      'Through my internship at Mercedes-Benz, I hope to gain hands-on experience in process improvement, apply Lean and DMAIC strategies, and work in a fast-paced, quality-focused manufacturing environment.',
+    attribution: 'Emily Holcombe',
+    roleLines: ['Operations Management Intern', 'Mercedes-Benz'],
+  },
+  {
+    quote:
+      "The knowledge, skills, and opportunities I received are all imperative and applicable to my future and the career I'm building for myself. I'm very thankful to APC for the opportunity!",
+    attribution: 'Zaria Kidd',
+    roleLines: [
+      'Former APC Intern',
+      'Learning and Development Intern | Mazda Toyota Manufacturing',
+    ],
+  },
+];
+
+const THIS_COULD_BE_YOU_IMAGES = [
+  { src: '/images/Internships/this-could-be-you/screenshot-2026-09-02-at-9-31-25-am.jpg', objectPosition: 'center 42%' },
+  { src: '/images/Internships/this-could-be-you/img-2625.jpg', objectPosition: 'center 32%' },
+  { src: '/images/Internships/this-could-be-you/c651dd7e-98d9-49e4-815a-b333b8d57092.jpg', objectPosition: 'center 48%' },
+  { src: '/images/Internships/this-could-be-you/student-on-production-floor.jpg', objectPosition: 'center 18%' },
+  { src: '/images/Internships/this-could-be-you/2018.jpg', objectPosition: 'center 35%' },
+  { src: '/images/Internships/this-could-be-you/img-9444.jpg', objectPosition: 'center 28%' },
+  { src: '/images/Internships/this-could-be-you/img-7285.jpg', objectPosition: 'center 36%' },
+  { src: '/images/Internships/this-could-be-you/screen-shot-2023-10-20-at-1-45-07-pm.jpg', objectPosition: 'center 22%' },
+  { src: '/images/Internships/this-could-be-you/screen-shot-2022-10-17-at-3-12-39-pm.jpg', objectPosition: 'center 10%' },
+];
+
+const APC_CONTACT_EMAIL = 'culverhouse-apcstaff@ua.edu';
+
+const COMPANY_TESTIMONIALS = [
+  {
+    quote:
+      'We believe this program has the potential to save our company money on hauling costs by allowing us to analyze trucking performance in ways that were not previously practical. It should help us compare costs, identify inefficiencies, evaluate truck usage and hauling times, and make better-informed operating decisions.',
+    attribution: 'Taylor Davis',
+    roleLines: ['Vice President', 'S.T. Bunn Construction Company'],
+    logoSrc: '/images/Logos/stbunn.webp',
+    logoAlt: 'S.T. Bunn Construction Co., Inc.',
+  },
+  {
+    quote:
+      'The University of Alabama ATN Center is a great resource for our business. They are quick to respond and provide the highest level of service. Their internship program has provided great young talent that are able to take on important projects needed to sustain our business. This is a great program for the manufacturing industry in our state.',
+    attribution: 'Chase Fell',
+    roleLines: ['Vice President of Engineering', 'Precision'],
+    logoSrc: '/images/Logos/precision.png',
+    logoAlt: 'Precision',
+  },
+  {
+    quote:
+      "The project that Olivia accomplished in Animal Health will have a lasting impact on our business. There was so much this summer that we needed help with, to take our business to the next level and I feel like we accomplished it. Without her we would not have been able to make such huge strides.",
+    attribution: 'Leigh Oncale',
+    roleLines: ['Director, Lean Operations', 'STERIS'],
+    logoSrc: '/images/Logos/steris.png',
+    logoAlt: 'STERIS',
+  },
+  {
+    quote:
+      'Our intern, Marcus Taylor, has been able to make excellent progress…better than we expected on the project to improve the engineering drawing production process. We are near the original schedule despite being able to expand the capabilities of the program significantly.',
+    attribution: 'Jeremy Wolfe',
+    roleLines: ['Engineering Manager', 'SHECO'],
+    logoSrc: '/images/Logos/sheco.png',
+    logoAlt: 'SHECO',
+  },
+  {
+    quote:
+      'Travis left a vital impact on the Accounting & Finance Department. His analytical skills were critical in creating new processes for improving forecasting metrics on the Treasury side. He also provided vital support in many Treasury activities critical to maintaining proper company standing.',
+    attribution: 'Theodore Kubista',
+    roleLines: [
+      'Financial Reporting, Insurance & Treasury Specialist',
+      'Mazda Toyota Manufacturing',
+    ],
+    logoSrc: '/images/Logos/MTM Logo.jpeg',
+    logoAlt: 'Mazda Toyota Manufacturing',
+  },
+  {
+    quote:
+      "Anabelle has been a vital member to the team. She has been responsible for the plant's change notification process, making sure that responsible parties acknowledge notification and submit documentation in a timely manner. Anabelle has led the team in AI integration for the automation of processes.",
+    attribution: 'Konrad Piepke',
+    roleLines: ['Engineering Change Coordinator', 'Lear'],
+    logoSrc: '/images/Backgrounds/Lear.jpg',
+    logoAlt: 'Lear',
+  },
+];
 
 export default function InternshipsClient() {
   const [viewState, setViewState] = useState<ViewState>('split');
@@ -12,15 +260,57 @@ export default function InternshipsClient() {
   const companyButtonRef = useRef<HTMLButtonElement>(null);
   const studentPanelRef = useRef<HTMLDivElement>(null);
   const companyPanelRef = useRef<HTMLDivElement>(null);
+  const companyFormRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<'student' | 'company' | null>(null);
 
   const isSplit = viewState === 'split';
   const isStudentExpanded = viewState === 'studentExpanded';
   const isCompanyExpanded = viewState === 'companyExpanded';
+  const PANEL_WIDTH_MS = 900;
+
+  const goToApply = useCallback(() => {
+    window.location.href = '/Apply';
+  }, []);
+
+  const submitCompanyContact = useCallback((event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const firstName = String(data.get('firstName') || '').trim();
+    const lastName = String(data.get('lastName') || '').trim();
+    const company = String(data.get('company') || '').trim();
+    const email = String(data.get('email') || '').trim();
+    const message = String(data.get('message') || '').trim();
+
+    const subject = encodeURIComponent(
+      `APC Internship Inquiry${company ? ` — ${company}` : ''}`,
+    );
+    const body = encodeURIComponent(
+      [
+        `Name: ${firstName} ${lastName}`.trim(),
+        `Company: ${company}`,
+        `Email: ${email}`,
+        '',
+        message || 'I would like to learn more about hiring an APC intern.',
+      ].join('\n'),
+    );
+
+    window.open(
+      `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(APC_CONTACT_EMAIL)}&su=${subject}&body=${body}`,
+      '_blank',
+      'noopener,noreferrer',
+    );
+  }, []);
+
+  const openCompanyContact = useCallback(() => {
+    setShowContactForm(true);
+    setTimeout(() => {
+      companyFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }, []);
 
   const spread_right = useCallback(() => {
     setViewState('studentExpanded');
-    // Scroll to top on mobile since student will be first
     if (window.innerWidth <= 640) {
       setTimeout(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -31,13 +321,29 @@ export default function InternshipsClient() {
 
   const spread_left = useCallback(() => {
     setViewState('companyExpanded');
-    // Scroll to top on mobile since company will be first
     if (window.innerWidth <= 640) {
       setTimeout(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         document.documentElement.scrollTop = 0;
       }, 200);
     }
+  }, []);
+
+  // Prefetch hero assets so Learn More doesn't hitch on first expand.
+  useEffect(() => {
+    [
+      '/images/Internships/group-photo-2.jpg',
+      '/images/Internships/construction-vests.jpg',
+      '/images/Internships/group-screenshot.jpg',
+      '/images/crimson-lowpoly-facets.jpg',
+      '/images/Logos/stbunn.webp',
+      '/images/Logos/precision.png',
+      '/images/Logos/steris.png',
+      '/images/Logos/sheco.png',
+    ].forEach((src) => {
+      const img = new window.Image();
+      img.src = src;
+    });
   }, []);
 
   useEffect(() => {
@@ -51,6 +357,9 @@ export default function InternshipsClient() {
       companyPanelRef.current?.focus();
       return;
     }
+    // Collapsing / returning to split — pin both heroes at the top.
+    studentPanelRef.current?.scrollTo(0, 0);
+    companyPanelRef.current?.scrollTo(0, 0);
     if (restoreFocusRef.current === 'student') {
       restoreFocusRef.current = null;
       studentButtonRef.current?.focus();
@@ -93,7 +402,6 @@ export default function InternshipsClient() {
       <a href="#companySide" className="skip-link">
         Skip to hiring an intern
       </a>
-      {/* Mobile Banner - Only visible on mobile */}
       <div className="internships-mobile-banner-wrapper">
         <HeadingIntroBanner
           title="Internships"
@@ -102,553 +410,314 @@ export default function InternshipsClient() {
           height="15em"
         />
       </div>
-      {/* Student Side */}
+
+      {/* Student Side — hero image stays mounted; only overlay copy / body swap */}
       <div
         id="studentSide"
         ref={studentPanelRef}
-        className="internships-panel fixed top-0 z-[1] overflow-x-hidden overflow-y-auto transition-[width] duration-[1500ms] ease-in-out"
-        style={{ width: studentWidth, left: 0, height: '100vh', backgroundColor: isStudentExpanded ? '#ffffff' : '#920905' }}
+        className="internships-panel fixed top-0 z-[1] overflow-x-hidden overflow-y-auto"
+        style={{
+          width: studentWidth,
+          left: 0,
+          height: '100vh',
+          backgroundColor: isStudentExpanded ? '#ffffff' : '#920905',
+          color: '#ffffff',
+          transition: `width ${PANEL_WIDTH_MS}ms cubic-bezier(0.33, 0.05, 0.2, 1)`,
+          willChange: isSplit ? 'auto' : 'width',
+          transform: 'translateZ(0)',
+        }}
         role="region"
         aria-label="Student internships"
         tabIndex={-1}
       >
-        {/* Background image: visible when this side is collapsed */}
-        {!isStudentExpanded && (
-          <img
-            id="studentBackgroundImage"
-            src="/images/laptop-stock.jpg"
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
-            style={{ objectPosition: 'center' }}
-          />
-        )}
-
-        {/* Collapsed header (hidden only when student is expanded) */}
-        {!isStudentExpanded && (
-          <div className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center px-4" style={{ top: '40%', width: '100%' }}>
-            <div id="studentHeader" className="flex flex-col items-center text-center gap-8 w-full">
-              <h4 className="text-white text-[3.0em] italic font-normal leading-tight mb-2">
-                {`I'm a student`}
-              </h4>
-
-              <h3
-                id="studentDescription"
-                className={`text-white font-semibold leading-none tracking-tight mb-8 ${
-                  isCompanyExpanded ? 'text-[5.0em]' : 'text-[4.5em]'
-                }`}
-              >
-                {isCompanyExpanded ? (
-                  <>
-                    <span className="block">LOOKING FOR AN</span>
-                    <span className="block">INTERNSHIP</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="block">LOOKING FOR</span>
-                    <span className="block">AN INTERNSHIP</span>
-                  </>
-                )}
-              </h3>
-
-              <button
-                id="studentButton"
-                ref={studentButtonRef}
-                type="button"
-                onClick={spread_right}
-                aria-expanded={isStudentExpanded}
-                aria-label="Learn more about student internships"
-                style={{ marginTop: '30px', width: '100%', maxWidth: '450px' }}
-                className={`
-                  bg-white
-                  font-roboto
-                  !text-[#9E1B32] text-[17px]
-                  py-[10px]
-                  rounded-full
-                  border-[3px] border-[rgba(0,0,0,0.1)]
-                  shadow-[0_3px_10px_rgba(0,0,0,0.5)]
-                  text-center leading-normal cursor-pointer
-                  transition-all duration-500 ease-in-out
-                  hover:text-[20px]
-                  hover:shadow-[0_10px_20px_rgba(0,0,0,0.7)]
-                  hover:border-[rgba(0,0,0,0.5)]
-                `}
-              >
-                Learn More
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Expanded content */}
-        {isStudentExpanded && (
-          <div id="studentInfo" className="relative z-10">
-            {/* Top banner replicating the initial hero for Student */}
-            <div className="expanded-banner relative text-center md:pt-28 pt-8 w-full md:min-h-[50vh] min-h-[30vh] flex items-center justify-center" style={{ backgroundColor: '#920905' }}>
-              <img
-                src="/images/laptop-stock.jpg"
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-20"
-                style={{ objectPosition: 'center' }}
-              />
-              <div className="relative mx-auto px-6">
-                <h4 className="text-white text-[3.0em] italic font-normal leading-none m-0">{`I'm a student`}</h4>
-                <div className="h-2" />
-                <h3 className="text-white text-[4.0em] font-semibold leading-none m-0 tracking-tight">
-                  <span className="block whitespace-nowrap">LOOKING FOR</span>
-                  <span className="block whitespace-nowrap">AN INTERNSHIP</span>
-                </h3>
-              </div>
-            </div>
-
-            {/* Section: Why Intern + Colleges (two-column, white background) */}
-            <div className="w-full bg-white text-black" style={{ color: 'black', paddingTop: '20px', paddingBottom: '20px', paddingLeft: '10px', paddingRight: '10px' }}>
-              <div className="mx-auto w-full grid grid-cols-2 gap-12 items-start">
-                {/* Left Column */}
-                <div className="w-full">
-                  <h2 className="text-center" style={{ color: 'black', fontSize: '2em' }}>
-                    <strong>WHY SHOULD YOU INTERN?</strong>
-                  </h2>
-                  <hr style={{ width: '50%', height: '1px', backgroundColor: 'black', border: 'none', margin: '0 auto', marginTop: '1rem', marginBottom: '1rem' }} />
-                  <p
-                    className="text-center font-normal"
-                    style={{ fontSize: '1.75em', paddingLeft: '50px', color: 'black', fontWeight: 'normal' }}
-                  >
-                    Alabama Productivity Center helps YOU gain knowledge from industry experts. We help YOU network with others. We have improved starting salaries. We help YOU build YOUR resume.
-                    We help develop YOUR skills. We make sure YOU secure good recommendations.
-                  </p>
-                  <hr style={{ width: '50%', height: '1px', backgroundColor: 'black', border: 'none', margin: '0 auto', marginTop: '1rem', marginBottom: '1rem' }} />
-                  <div className="text-center mt-4">
-                    <button
-                      id="applyNow"
-                      type="button"
-                      onClick={() => (window.location.href = "/Apply")}
-                      className={`
-                        w-[450px]
-                        bg-[#9E1B32]
-                        font-roboto
-                        text-white text-[17px]
-                        py-[10px]
-                        rounded-full
-                        border-[3px] border-[rgba(0,0,0,0.1)]
-                        shadow-[0_3px_10px_rgba(0,0,0,0.5)]
-                        text-center leading-normal cursor-pointer
-                        transition-all duration-500 ease-in-out
-                        hover:text-[20px]
-                        hover:shadow-[0_10px_20px_rgba(0,0,0,0.7)]
-                        hover:border-[rgba(0,0,0,0.5)]
-                      `}
-                      style={{ height: "auto" }}
-                    >
-                      Apply Now
-                    </button>
-                  </div>
-                </div>
-
-                {/* Right Column */}
-                <div className="w-full">
-                  <h2 className="text-center" style={{ color: 'black', fontSize: '2em' }}>
-                    <strong>WHAT COLLEGES DOES APC TEAM WITH?</strong>
-                  </h2>
-                  <hr style={{ width: '50%', height: '1px', backgroundColor: 'black', border: 'none', margin: '0 auto', marginTop: '1rem', marginBottom: '1rem' }} />
-                  <div className="flex justify-center">
-                    <img
-                      src="/images/internship_page.jpg"
-                      alt="APC Partner Colleges"
-                      className="rounded"
-                      style={{ width: '90%', maxWidth: '420px', height: 'auto', display: 'block' }}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Section: 14 Degrees List (Black Background) */}
-            <div className="w-full" style={{ backgroundColor: '#000000', color: '#ffffff', paddingTop: '20px', paddingBottom: '20px', paddingLeft: '10px', paddingRight: '10px' }}>
-              <div className="mx-auto flex w-full max-w-6xl items-start">
-                <div style={{ width: '8.333333%' }} />
-                <div style={{ width: '16.666667%', paddingLeft: '4px', paddingRight: '4px' }} className="text-center">
-                  <h1 style={{ color: '#ffffff', fontSize: '1.8em', lineHeight: '1.4' }}>
-                    We have 14 <br />
-                    and <br />
-                    counting <br />
-                    degrees we <br />
-                    work with!
-                  </h1>
-                </div>
-                <div style={{ width: '8.333333%' }} />
-                <div style={{ width: '25%', fontSize: '20px', paddingLeft: '4px', paddingRight: '4px' }}>
-                  <ul style={{ color: '#ffffff', listStyleType: 'disc', paddingLeft: '1.5rem' }}>
-                    <li>Accounting</li>
-                    <li>Aerospace Engineering</li>
-                    <li>Business Management</li>
-                    <li>Communication and Information Science</li>
-                    <li>Community College</li>
-                    <li>Computer Science</li>
-                    <li>Electrical Engineering</li>
-                    <li>Finance</li>
-                  </ul>
-                </div>
-                <div style={{ width: '25%', fontSize: '20px', paddingLeft: '4px', paddingRight: '4px' }}>
-                  <ul style={{ color: '#ffffff', listStyleType: 'disc', paddingLeft: '1.5rem' }}>
-                    <li>Industrial and System Engineering</li>
-                    <li>Management Information Systems</li>
-                    <li>Marketing</li>
-                    <li>Mechanical Engineering</li>
-                    <li>Operations Management</li>
-                    <li>Studio Art</li>
-                    <li>And looking to add more!</li>
-                  </ul>
-                </div>
-                <div style={{ width: '16.666667%' }} />
-              </div>
-            </div>
-
-            {/* Section: Testimonial (Gray w/ Parallax) */}
-            <div
-              className="w-full text-center relative"
+        <ExpandedHero
+          backgroundImage="/images/Internships/group-photo-2.jpg"
+          align="center"
+          fillPanel={!isStudentExpanded}
+          tagline="Your Career Starts Here."
+          introEyebrow="I'm a student"
+          introLines={['LOOKING FOR', 'AN INTERNSHIP']}
+          cta={
+            <button
+              id="studentButton"
+              ref={studentButtonRef}
+              type="button"
+              onClick={spread_right}
+              aria-expanded={isStudentExpanded}
+              aria-label="Learn more about student internships"
               style={{
-                backgroundColor: 'grey',
-                color: 'white',
-                backgroundImage: "url('/images/shattered-dark.png')",
-                backgroundSize: '25%',
-                backgroundPosition: 'center',
-                backgroundAttachment: 'fixed',
-                paddingTop: '20px',
-                paddingBottom: '20px',
-                paddingLeft: '10px',
-                paddingRight: '10px',
+                marginTop: '30px',
+                width: '100%',
+                maxWidth: '450px',
+                backgroundColor: '#ffffff',
+                color: '#9E1B32',
               }}
+              className="cursor-pointer rounded-full border-[3px] border-[rgba(0,0,0,0.1)] py-[10px] text-center font-roboto text-[17px] leading-normal shadow-[0_3px_10px_rgba(0,0,0,0.5)] transition-all duration-500 ease-in-out hover:border-[rgba(0,0,0,0.5)] hover:text-[20px] hover:shadow-[0_10px_20px_rgba(0,0,0,0.7)]"
             >
-              {/* Quote Icon - Decorative */}
-              <div style={{ top: '5%', left: '-10%', position: 'absolute' }}>
-                <img src="/images/Icons/quotemarks.png" alt="" style={{ width: '20%' }} />
-              </div>
+              Learn More
+            </button>
+          }
+        />
 
-              {/* Heading & HR */}
-              <div>
-                <h2 style={{ color: 'white', fontSize: '1.3em', fontWeight: 'normal' }}>
-                  <strong style={{ fontWeight: 'bold' }}>HEAR FROM PREVIOUS INTERNS:</strong>
-                </h2>
-                <hr style={{ width: '30%', height: '1px', backgroundColor: 'white', border: 'none', margin: '0 auto', marginTop: '1rem', marginBottom: '1rem' }} />
-              </div>
+        {isStudentExpanded && (
+          <div
+            id="studentInfo"
+            className="relative z-10"
+            style={{ color: '#000000', paddingBottom: '8rem' }}
+          >
+            <WhyFeatureGrid
+              heading="Why Intern with APC?"
+              features={STUDENT_FEATURES}
+              ctaLabel="Apply Now"
+              onCtaClick={goToApply}
+            />
 
-              {/* Quote Text */}
-              <div>
-                <p style={{ paddingLeft: '150px', paddingRight: '150px', fontSize: '1.5em', color: 'white', lineHeight: '1.3' }}>
-                  {`"As a summer intern at Toyota Motor Manufacturing with the Alabama Productivity Center, I was able to gain a better understanding of the career field that I was preparing for. My experience at Toyota also connected me with great people who have played a big role in the start of my career."`}
-                  <br />
-                  <br />
-                  <span style={{ float: 'right' }}> - Hayden D. Bevil, PC, PPM Specialist</span>
-                </p>
-              </div>
-            </div>
+            <PartnerColleges
+              heading="Partnering Colleges and Universities"
+              body="APC partners with colleges and universities to provide students with hands-on experience through meaningful industry projects."
+              footnote="*Since 2013, the APC has partnered with 20 colleges and universities."
+            />
 
-            {/* Section: YouTube Video (White Background) */}
-            <div className="w-full bg-white px-6 flex justify-center items-center" style={{ paddingTop: '20px', paddingBottom: '120px' }}>
-              <iframe
-                width="650"
-                height="350"
-                src="https://www.youtube.com/embed/6cxKX2EI3Ps?cc_load_policy=1&cc_lang_pref=en"
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                style={{ display: 'block' }}
-                title="Student Internship Testimonial Video"
-              />
-            </div>
+            <MajorsByCategory
+              heading="Find an Opportunity that Fits Your Major"
+              subheading="Explore internship opportunities across a variety of industries and academic disciplines, connecting your skills with real-world projects."
+              footerNote="Don't see your specific major? We are always looking to add more!"
+            />
+
+            <HowItWorksSteps
+              subheading="APC connects students with meaningful, paid internship opportunities through a simple application and placement process."
+              steps={STUDENT_STEPS}
+            />
+
+            <TestimonialBand
+              variant="student"
+              heading="Hear From Previous Interns"
+              items={STUDENT_TESTIMONIALS}
+            />
+
+            <StoriesVideoCta
+              heading="Hear From Previous Interns"
+              body="Hear from former APC interns about their projects, experiences, and professional growth."
+              videoTitle="Student Internship Testimonial Video"
+              videoSrc="https://www.youtube.com/embed/bCsP82ju4fM?cc_load_policy=1&cc_lang_pref=en"
+              ctaLabel="View Intern Success Stories"
+              bannerImages={THIS_COULD_BE_YOU_IMAGES}
+              bannerObjectPosition="center 40%"
+              bannerText="This Could Be You!"
+            />
+
+            <ReadyCtaBand
+              heading="Ready to Launch Your Career?"
+              subtext="Gain hands-on experience, develop valuable skills, and take the next step toward your future."
+              ctaLabel="Apply Now"
+              onCtaClick={goToApply}
+            />
           </div>
         )}
       </div>
 
-      {/* Company Side */}
+      {/* Company Side — same idea: construction-vests hero stays, copy swaps */}
       <div
         id="companySide"
         ref={companyPanelRef}
-        className="internships-panel fixed top-0 z-[1] overflow-x-hidden overflow-y-auto transition-[width] duration-[1500ms] ease-in-out"
-        style={{ width: companyWidth, right: 0, height: '100vh', backgroundColor: isCompanyExpanded ? '#ffffff' : 'rgb(75,85,99)' }}
+        className="internships-panel fixed top-0 z-[1] overflow-x-hidden overflow-y-auto"
+        style={{
+          width: companyWidth,
+          right: 0,
+          height: '100vh',
+          backgroundColor: isCompanyExpanded ? '#ffffff' : 'rgb(75,85,99)',
+          color: '#ffffff',
+          transition: `width ${PANEL_WIDTH_MS}ms cubic-bezier(0.33, 0.05, 0.2, 1)`,
+          willChange: isSplit ? 'auto' : 'width',
+          transform: 'translateZ(0)',
+        }}
         role="region"
         aria-label="Hiring an intern"
         tabIndex={-1}
       >
-        {/* Background image: visible when this side is collapsed */}
-        {!isCompanyExpanded && (
-          <img
-            id="companyBackgroundImage"
-            src="/images/companyBgImage.jpg"
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover opacity-20"
-            style={{ objectPosition: 'center' }}
-          />
-        )}
-
-        {/* Collapsed header (hidden only when company is expanded) */}
-        {!isCompanyExpanded && (
-          <div className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 text-center px-4" style={{ top: '40%', width: '100%' }}>
-            <div id="companyHeader" className="flex flex-col items-center text-center gap-8 w-full">
-              <h4 className="text-white text-[3.0em] italic font-normal leading-tight mb-2">
-                {`I'm a company`}
-              </h4>
-
-              <h3
-                id="companyDescription"
-                className="text-white text-[4.5em] font-semibold leading-none tracking-tight mb-8"
-              >
-                <span className="block">LOOKING TO</span>
-                <span className="block">HIRE AN</span>
-                <span className="block">INTERN</span>
-              </h3>
-
-              <button
-                id="companyButton"
-                ref={companyButtonRef}
-                type="button"
-                onClick={spread_left}
-                aria-expanded={isCompanyExpanded}
-                aria-label="Learn more about hiring an intern"
-                style={{ marginTop: '30px', width: '100%', maxWidth: '450px', color: '#000000' }}
-                className={`
-                  bg-white
-                  font-roboto
-                  text-[17px]
-                  py-[10px]
-                  rounded-full
-                  border-[3px] border-[rgba(0,0,0,0.1)]
-                  shadow-[0_3px_10px_rgba(0,0,0,0.5)]
-                  text-center leading-normal cursor-pointer
-                  transition-all duration-500 ease-in-out
-                  hover:text-[20px]
-                  hover:shadow-[0_10px_20px_rgba(0,0,0,0.7)]
-                  hover:border-[rgba(0,0,0,0.5)]
-                `}
-              >
-                Learn More
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Expanded content */}
-        {isCompanyExpanded && (
-          <div id="companyInfo" className="relative z-10">
-            {/* Section 1: Hero Banner (Company) */}
-            <div className="expanded-banner relative text-center md:pt-28 pt-8 w-full md:min-h-[50vh] min-h-[30vh] flex items-center justify-center" style={{ backgroundColor: 'rgb(75,85,99)' }}>
-              <img
-                src="/images/companyBgImage.jpg"
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-20"
-                style={{ objectPosition: 'center' }}
-              />
-              <div className="relative mx-auto px-6">
-                <h4 className="text-white text-[3.0em] italic font-normal leading-none m-0">{`I'm a company`}</h4>
-                <div className="h-2" />
-                <h3 className="text-white text-[4.0em] font-semibold leading-none m-0 tracking-tight">
-                  <span className="block">LOOKING TO</span>
-                  <span className="block">HIRE AN</span>
-                  <span className="block">INTERN</span>
-                </h3>
-              </div>
-            </div>
-
-            {/* Section 2: Why Hire / Photo (White Background) */}
-            <div className="w-full bg-white text-black relative z-10" style={{ paddingTop: '20px', paddingBottom: '20px', paddingLeft: '10px', paddingRight: '10px' }}>
-              <div className="mx-auto w-full grid grid-cols-2 gap-12 items-center">
-                {/* Left Column: Why Hire + Form */}
-                <div className="w-full">
-                  <h2 className="text-center" style={{ color: 'black', fontSize: '2em' }}>
-                    <strong>WHY SHOULD YOU HIRE AN INTERN?</strong>
-                  </h2>
-                  <hr style={{ width: '50%', height: '1px', backgroundColor: 'black', border: 'none', margin: '0 auto', marginTop: '1rem', marginBottom: '1rem' }} />
-                  <p
-                    className="text-center font-normal"
-                    style={{ fontSize: '1.75em', paddingLeft: '50px', color: 'black', fontWeight: 'normal' }}
-                  >
-                    YOU would discover new hidden talents, and YOU would reduce employee workload.
-                    Interns can increase productivity and retention for YOUR company. As well as YOU can gain new perspectives on organizational issues with interns.
-                  </p>
-                  <div className="text-center mt-6">
-                    <button
-                      id="applyNow"
-                      type="button"
-                      onClick={() => setShowContactForm(true)}
-                      className={`
-                        w-[50%]
-                        bg-[#9E1B32]
-                        font-roboto
-                        text-white text-[1.5em]
-                        py-[10px]
-                        rounded-full
-                        border-[3px] border-[rgba(0,0,0,0.1)]
-                        shadow-[0_3px_10px_rgba(0,0,0,0.5)]
-                        text-center leading-normal cursor-pointer
-                        transition-all duration-500 ease-in-out
-                        hover:shadow-[0_10px_20px_rgba(0,0,0,0.7)]
-                        hover:border-[rgba(0,0,0,0.5)]
-                      `}
-                      style={{ height: 'auto' }}
-                    >
-                      Sign Up Now
-                    </button>
-                  </div>
-
-                  {/* Contact Form (initially hidden) */}
-                  {showContactForm && (
-                    <div id="contactForm" className="mt-8 text-center">
-                      <div className="text-black">
-                        <p className="mb-4">Contact us using this form!<br /></p>
-                        <form className="space-y-4 max-w-md mx-auto text-left" aria-label="Company contact form">
-                          <div>
-                            <label htmlFor="company-contact-name" className="block mb-1 text-[#35363B] font-medium">
-                              Name
-                            </label>
-                            <input
-                              id="company-contact-name"
-                              name="name"
-                              type="text"
-                              required
-                              autoComplete="name"
-                              className="w-full px-3 py-2 border border-gray-300 rounded text-[#35363B]"
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="company-contact-email" className="block mb-1 text-[#35363B] font-medium">
-                              Email
-                            </label>
-                            <input
-                              id="company-contact-email"
-                              name="email"
-                              type="email"
-                              required
-                              autoComplete="email"
-                              className="w-full px-3 py-2 border border-gray-300 rounded text-[#35363B]"
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="company-contact-message" className="block mb-1 text-[#35363B] font-medium">
-                              Message
-                            </label>
-                            <textarea
-                              id="company-contact-message"
-                              name="message"
-                              required
-                              className="w-full px-3 py-2 border border-gray-300 rounded text-[#35363B]"
-                              rows={4}
-                            />
-                          </div>
-                          <div>
-                            <button
-                              type="submit"
-                              className="bg-[#9E1B32] text-white px-6 py-2 rounded"
-                            >
-                              Send
-                            </button>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Right Column: Photo */}
-                <div className="w-full flex justify-center items-center" style={{ minHeight: '100%' }}>
-                  <img
-                    src="/images/HomepageButtons/JourdanGreen.jpg"
-                    alt=""
-                    style={{ width: '70%', height: 'auto' }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Section 3: Testimonial (Gray w/ Parallax) */}
-            <div
-              className="w-full text-center relative"
+        <ExpandedHero
+          backgroundImage="/images/Internships/construction-vests.jpg"
+          objectPosition="center 38%"
+          align="center"
+          fillPanel={!isCompanyExpanded}
+          coverOverlayColor="rgba(75, 85, 99, 0.78)"
+          tagline="Build Your Future Workforce."
+          subtitle="Connect with emerging talent. Solve real challenges. Develop your future workforce."
+          introEyebrow="I'm a company"
+          introLines={['LOOKING TO', 'HIRE AN', 'INTERN']}
+          cta={
+            <button
+              id="companyButton"
+              ref={companyButtonRef}
+              type="button"
+              onClick={spread_left}
+              aria-expanded={isCompanyExpanded}
+              aria-label="Learn more about hiring an intern"
               style={{
-                backgroundColor: 'grey',
-                color: 'white',
-                backgroundImage: "url('/images/shattered-dark.png')",
-                backgroundSize: '25%',
-                backgroundPosition: 'center',
-                backgroundAttachment: 'fixed',
-                paddingTop: '20px',
-                paddingBottom: '20px',
-                paddingLeft: '10px',
-                paddingRight: '10px',
+                marginTop: '30px',
+                width: '100%',
+                maxWidth: '450px',
+                backgroundColor: '#ffffff',
+                color: '#000000',
               }}
+              className="cursor-pointer rounded-full border-[3px] border-[rgba(0,0,0,0.1)] py-[10px] text-center font-roboto text-[17px] leading-normal shadow-[0_3px_10px_rgba(0,0,0,0.5)] transition-all duration-500 ease-in-out hover:border-[rgba(0,0,0,0.5)] hover:text-[20px] hover:shadow-[0_10px_20px_rgba(0,0,0,0.7)]"
             >
-              {/* Quote Icon - Decorative */}
-              <div style={{ top: '5%', left: '-10%', position: 'absolute' }}>
-                <img src="/images/Icons/quotemarks.png" alt="" style={{ width: '20%' }} />
-              </div>
+              Learn More
+            </button>
+          }
+        />
 
-              {/* Heading & HR */}
-              <div>
-                <h2 style={{ color: 'white', fontSize: '1.3em' }}>
-                  <strong>HEAR FROM PREVIOUS COMPANIES:</strong>
-                </h2>
-                <hr style={{ width: '30%', height: '1px', backgroundColor: 'white', border: 'none', margin: '0 auto', marginTop: '1rem', marginBottom: '1rem' }} />
-              </div>
+        {isCompanyExpanded && (
+          <div
+            id="companyInfo"
+            className="relative z-10"
+            style={{ color: '#000000', paddingBottom: '8rem' }}
+          >
+            <WhyFeatureGrid
+              heading="Why Hire an APC Intern?"
+              features={COMPANY_FEATURES}
+              ctaLabel="Discuss Opportunities"
+              onCtaClick={openCompanyContact}
+            />
 
-              {/* Quote Text */}
-              <div>
-                <p style={{ paddingLeft: '200px', paddingRight: '200px', fontSize: '1.5em', color: 'white' }}>
-                  {`"The Alabama Productivity Center Internship Program provided a level of support that would be expected from many professional services. The interns were able to come in, take ownership of Key projects and follow through without holding their hand every step of the way. Their work resulted in significant cost savings and cost avoidance."`}
-                  <br />
-                  <br />
-                  <span style={{ float: 'right' }}> - Gray Shipley and Lloyd Cooper of Movi Medical</span>
-                </p>
-              </div>
-            </div>
+            {showContactForm && (
+              <section
+                ref={companyFormRef}
+                id="contactForm"
+                className="contact-section apc-intern-contact"
+                aria-label="Company contact"
+              >
+                <div className="contact-container">
+                  <h2 className="contact-title">Contact Us</h2>
+                  <div className="contact-title-line" />
+                  <form
+                    className="contact-form apc-intern-contact-form"
+                    aria-label="Company contact form"
+                    onSubmit={submitCompanyContact}
+                  >
+                    <div className="contact-field">
+                      <label htmlFor="company-contact-first-name" className="contact-label">
+                        First Name
+                      </label>
+                      <input
+                        id="company-contact-first-name"
+                        name="firstName"
+                        type="text"
+                        required
+                        aria-required="true"
+                        autoComplete="given-name"
+                        className="contact-input"
+                      />
+                    </div>
+                    <div className="contact-field">
+                      <label htmlFor="company-contact-last-name" className="contact-label">
+                        Last Name
+                      </label>
+                      <input
+                        id="company-contact-last-name"
+                        name="lastName"
+                        type="text"
+                        required
+                        aria-required="true"
+                        autoComplete="family-name"
+                        className="contact-input"
+                      />
+                    </div>
+                    <div className="contact-field">
+                      <label htmlFor="company-contact-company" className="contact-label">
+                        Company Name
+                      </label>
+                      <input
+                        id="company-contact-company"
+                        name="company"
+                        type="text"
+                        required
+                        aria-required="true"
+                        autoComplete="organization"
+                        className="contact-input"
+                      />
+                    </div>
+                    <div className="contact-field">
+                      <label htmlFor="company-contact-email" className="contact-label">
+                        Email
+                      </label>
+                      <input
+                        id="company-contact-email"
+                        name="email"
+                        type="email"
+                        required
+                        aria-required="true"
+                        autoComplete="email"
+                        className="contact-input"
+                      />
+                    </div>
+                    <div className="contact-field apc-intern-contact-message">
+                      <label htmlFor="company-contact-message" className="contact-label">
+                        Message
+                      </label>
+                      <textarea
+                        id="company-contact-message"
+                        name="message"
+                        required
+                        aria-required="true"
+                        rows={4}
+                        className="contact-input contact-textarea"
+                        placeholder="Tell us about your project needs, interests, preferred semester, etc."
+                      />
+                    </div>
+                    <div className="apc-intern-contact-submit-wrap">
+                      <button type="submit" className="contact-submit">
+                        Send →
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </section>
+            )}
 
-            {/* Section 4: YouTube Video (White Background) */}
-            <div className="w-full bg-white px-6 flex justify-center items-center" style={{ paddingTop: '20px', paddingBottom: '0px' }}>
-              <iframe
-                width="650"
-                height="350"
-                src="https://www.youtube.com/embed/nIVTVwzPuJQ?cc_load_policy=1&cc_lang_pref=en"
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                style={{ display: 'block' }}
-                title="Company Internship Testimonial Video"
-              />
-            </div>
+                <PartnerColleges
+                  heading="Connecting Businesses with Talent Across All Universities"
+                  body="The APC partners with colleges and universities to connect businesses with talented students with hands-on industry opportunities."
+                  footnote="*Since 2013, the APC has partnered with 20 colleges and universities."
+                />
 
-            {/* Section 5: Partner Logos Grid */}
-            <div className="w-full bg-white px-6" style={{ paddingTop: '0px', paddingBottom: '120px' }}>
-              {/* Row 1: 3 columns */}
-              <div className="flex justify-center items-center gap-8 mb-8">
-                <div className="flex justify-center" style={{ width: '33.33%' }}>
-                  <img src="/images/Logos/U-of-Mississippi.png" alt="University of Mississippi" style={{ width: '70%', height: 'auto' }} />
-                </div>
-                <div className="flex justify-center" style={{ width: '33.33%' }}>
-                  <img src="/images/Logos/u-of-a-logo.png" alt="University of Alabama" style={{ width: '70%', height: 'auto' }} />
-                </div>
-                <div className="flex justify-center" style={{ width: '33.33%' }}>
-                  <img src="/images/Logos/uah-logo.svg" alt="UAH" style={{ width: '70%', height: 'auto' }} />
-                </div>
-              </div>
+                <MajorsByCategory
+                  heading="Find an Intern that Fits Your Project Needs"
+                  subheading="APC helps you identify qualified students whose skills and interests align with your project goals and company culture."
+                  footerNote="From engineering and operations to business and technology, APC connects your company with qualified students whose skills align with your project needs."
+                  footerItalic={false}
+                />
 
-              {/* Row 2: 4 columns */}
-              <div className="flex justify-center items-center gap-6">
-                <div className="flex justify-center" style={{ width: '25%' }}>
-                  <img src="/images/Logos/Purdue-logo.png" alt="Purdue" style={{ width: '60%', height: 'auto' }} />
-                </div>
-                <div className="flex justify-center" style={{ width: '25%' }}>
-                  <img src="/images/Logos/calhoun-logo.png" alt="Calhoun Community College" style={{ width: '70%', height: 'auto' }} />
-                </div>
-                <div className="flex justify-center" style={{ width: '25%' }}>
-                  <img src="/images/Logos/auburn-logo.png" alt="Auburn University" style={{ width: '70%', height: 'auto' }} />
-                </div>
-                <div className="flex justify-center" style={{ width: '25%' }}>
-                  <img src="/images/Logos/athens-logo.jpeg" alt="Athens State" style={{ width: '40%', height: 'auto' }} />
-                </div>
-              </div>
-            </div>
+                <HowItWorksSteps
+                  subheading="From project development to student placement, APC simplifies the internship process so you can focus on results."
+                  steps={COMPANY_STEPS}
+                />
+
+            <TestimonialBand
+              variant="company"
+              heading="Real Projects. Measurable Results."
+              items={COMPANY_TESTIMONIALS}
+            />
+
+            <StoriesVideoCta
+              heading="Hear From Our Industry Partners"
+              body="Discover how companies have partnered with APC to complete meaningful projects, improve operations, and develop emerging talent."
+              videoTitle="Company Internship Testimonial Video"
+              videoSrc="https://www.youtube.com/embed/LZ6OcWki3r0?cc_load_policy=1&cc_lang_pref=en"
+              ctaLabel="View Success Stories"
+              backgroundColor="#e8e8e8"
+            />
+
+            <ReadyCtaBand
+              heading="Ready to Put New Talent to Work?"
+              subtext="Discover how an APC intern can support your next project."
+              ctaLabel="Request More Information"
+              onCtaClick={openCompanyContact}
+            />
           </div>
         )}
       </div>
 
-      {/* Hide global footer on this page only */}
       <style jsx global>{`
         footer {
           display: none !important;
