@@ -104,7 +104,7 @@ export async function POST(request: Request) {
     if (company) rows.push(["Company", escapeHtml(company)]);
     if (services) rows.push(["Services requested", escapeHtml(services)]);
 
-    const body = [
+    const htmlBody = [
       emailHeading("New website contact form submission"),
       ...rows.map(([label, value]) => emailFieldRow(label, value)),
       emailParagraph("<strong>Message</strong>"),
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
       await sendMail({
         to,
         subject,
-        html: wrapApcEmail(body),
+        html: wrapApcEmail(htmlBody),
         replyTo: email,
         attachments: [apcEmailLogoAttachment()],
       });

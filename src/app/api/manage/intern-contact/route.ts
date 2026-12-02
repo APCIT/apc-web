@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
     const toEmail = process.env.INTERN_CONTACT_TO_EMAIL ?? "enstanko@cba.ua.edu";
     const subject = `${name}'s Help Request ${formatSubjectDate(new Date())}`;
-    const body = [
+    const htmlBody = [
       emailHeading("Intern help request"),
       emailFieldRow("From", `${escapeHtml(name)} (${escapeHtml(email)})`),
       emailParagraph("<strong>Message</strong>"),
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       await sendMail({
         to: toEmail,
         subject,
-        html: wrapApcEmail(body),
+        html: wrapApcEmail(htmlBody),
         replyTo: email,
         attachments: [apcEmailLogoAttachment()],
       });
